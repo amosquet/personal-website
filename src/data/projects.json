@@ -20,6 +20,7 @@
     "caption": "Local & Open Source Quizlet Alternative",
     "description": "A local, Open Source, and better alternative to Quizlet.\nQuizlet asks that you pay money to use flashcards, Anki is annoying to use and really only made for flashcards.\nStudy Deck has all of the features of Quizlet, compatible with Quizlet and Anki study decks, and is free to use, in perpetuity.",
     "githubUrl": "https://git.amcloud.dev/studydeck",
+    "liveUrl": "https://studydeck.amcloud.dev",
     "language": "TypeScript",
     "techStack": ["JavaScript", "TypeScript", "CSS", "HTML"]
   },
