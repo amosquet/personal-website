@@ -16,6 +16,15 @@
     ]
   },
   {
+    "name": "Print Hive v1",
+    "caption": "Print queue for Purdue Hive Makerspace",
+    "description": "An easy way for members of the Hive and Purdue Hackers to submit prints and get print-time estimates.\nPurdue Hackers members sign in via ID (Squid) and Hive members sign in with their Purdue email (emails are whitelisted).\nOperators can then easily view the queue, download and open prints directly in the slicer, and status updates are automatically sent to users.\nA fully automated next-generation version (printhive-sd) is currently in development as my Purdue ECE Senior Design project: https://github.com/amosquet/printhive-sd",
+    "githubUrl": "https://github.com/purduehackers/printhive",
+    "liveUrl": "https://print.purduehackers.com",
+    "language": "TypeScript",
+    "techStack": ["TypeScript", "Astro", "Bun", "React", "Three.js", "SQLite"]
+  },
+  {
     "name": "Study Deck",
     "caption": "Local & Open Source Quizlet Alternative",
     "description": "A local, Open Source, and better alternative to Quizlet.\nQuizlet asks that you pay money to use flashcards, Anki is annoying to use and really only made for flashcards.\nStudy Deck has all of the features of Quizlet, compatible with Quizlet and Anki study decks, and is free to use, in perpetuity.",
