@@ -1,0 +1,90 @@
+---
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout
+    title="404 - Page Not Found"
+    description="The page you were looking for could not be found."
+    noindex={true}
+    availableLocales={[]}
+>
+    <div class="max-w-3xl mx-auto px-4 py-20">
+        <div class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-8 sm:p-12 shadow-xs text-center">
+            <p class="text-sm font-mono uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-3">
+                Error 404
+            </p>
+            <h1
+                id="not-found-title"
+                class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-50 tracking-tight mb-4"
+            >
+                Page Not Found
+            </h1>
+            <p
+                id="not-found-desc"
+                class="text-base text-gray-600 dark:text-gray-400 max-w-lg mx-auto mb-8 leading-relaxed"
+            >
+                The page you're looking for may have moved, been removed, or doesn't exist in this language.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-8">
+                <a
+                    id="not-found-home"
+                    href="/en/"
+                    class="px-5 py-2.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 font-medium text-sm hover:bg-gray-700 dark:hover:bg-gray-300 transition-colors"
+                >
+                    Back to Home
+                </a>
+                <a
+                    href="/en/projects/"
+                    class="px-5 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-medium text-sm hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
+                >
+                    Projects
+                </a>
+                <a
+                    href="/en/blog/"
+                    class="px-5 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-medium text-sm hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
+                >
+                    Blog
+                </a>
+                <a
+                    href="/en/reading/"
+                    class="px-5 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200 font-medium text-sm hover:border-blue-500 dark:hover:border-blue-400 transition-colors"
+                >
+                    Reading List
+                </a>
+            </div>
+
+            <div class="pt-6 border-t border-gray-100 dark:border-gray-700 flex items-center justify-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <a href="/en/" class="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">English</a>
+                <span aria-hidden="true">·</span>
+                <a href="/fr/" class="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">Français</a>
+                <span aria-hidden="true">·</span>
+                <a href="/ja/" class="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">日本語</a>
+            </div>
+        </div>
+    </div>
+
+    <script is:inline>
+        (function () {
+            const path = window.location.pathname || "";
+            const titleEl = document.getElementById("not-found-title");
+            const descEl = document.getElementById("not-found-desc");
+            const homeEl = document.getElementById("not-found-home");
+            if (!titleEl || !descEl || !homeEl) return;
+
+            if (path.startsWith("/fr/")) {
+                titleEl.textContent = "Page introuvable";
+                descEl.textContent =
+                    "La page que vous recherchez a peut-être été déplacée, supprimée ou n'existe pas dans cette langue.";
+                homeEl.textContent = "Retour à l'accueil";
+                homeEl.setAttribute("href", "/fr/");
+            } else if (path.startsWith("/ja/") || path.startsWith("/jp/")) {
+                titleEl.textContent = "ページが見つかりません";
+                descEl.textContent =
+                    "お探しのページは移動・削除されたか、この言語では公開されていません。";
+                homeEl.textContent = "トップページへ戻る";
+                homeEl.setAttribute("href", "/ja/");
+            }
+        })();
+    </script>
+</Layout>

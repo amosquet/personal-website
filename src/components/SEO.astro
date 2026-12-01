@@ -318,17 +318,21 @@ const jsonLd = {
 
 <!-- Multilingual alternate hreflang tags -->
 {
-  activeLocales.map((l) => {
-    const langCode = hreflangMap[l] || l;
-    const localizedHref = new URL(getLocalizedPath(l), siteUrl).href;
-    return <link rel="alternate" hreflang={langCode} href={localizedHref} />;
-  })
+  activeLocales.length > 0 && (
+    <>
+      {activeLocales.map((l) => {
+        const langCode = hreflangMap[l] || l;
+        const localizedHref = new URL(getLocalizedPath(l), siteUrl).href;
+        return <link rel="alternate" hreflang={langCode} href={localizedHref} />;
+      })}
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={new URL(getLocalizedPath(xDefaultLocale), siteUrl).href}
+      />
+    </>
+  )
 }
-<link
-  rel="alternate"
-  hreflang="x-default"
-  href={new URL(getLocalizedPath(xDefaultLocale), siteUrl).href}
-/>
 
 <!-- Standard Meta Tags -->
 <meta name="description" content={cleanDesc} />

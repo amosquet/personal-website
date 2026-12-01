@@ -222,6 +222,16 @@ export const uiStrings: TypeUIStrings = {
     fr: "Aucun article publié pour le moment dans cette langue.",
     ja: "この言語で公開された記事はまだありません。",
   },
+  showingEnglishPosts: {
+    en: "Showing posts in English.",
+    fr: "Affichage des articles en anglais.",
+    ja: "代わりに英語の記事を表示しています。",
+  },
+  morePostsInEnglish: {
+    en: "Also available in English",
+    fr: "Autres articles disponibles en anglais",
+    ja: "英語で公開中の記事",
+  },
   allPosts: {
     en: "All Posts",
     fr: "Tous les articles",

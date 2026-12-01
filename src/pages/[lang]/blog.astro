@@ -14,18 +14,46 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: "en" | "fr" | "ja" };
 const t = useTranslations(lang);
 
-const allPosts = await getCollection("blog", ({ id, data }) => {
-    const matchesLang = id.startsWith(`${lang}/`);
-    return (import.meta.env.DEV || !data.draft) && matchesLang;
+const allPosts = await getCollection("blog", ({ data }) => {
+    return import.meta.env.DEV || !data.draft;
 });
 
-const posts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const localesWithPosts = Array.from(
+    new Set(allPosts.map((post) => post.id.split("/")[0])),
+);
+
+const posts = allPosts
+    .filter((post) => post.id.startsWith(`${lang}/`))
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const localizedSlugs = new Set(posts.map((post) => post.id.replace(`${lang}/`, "")));
+
+const fallbackEnglishPosts =
+    lang === "en"
+        ? []
+        : allPosts
+              .filter((post) => post.id.startsWith("en/"))
+              .filter((post) => !localizedSlugs.has(post.id.replace("en/", "")))
+              .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const dateLocale =
+    lang === "ja" ? "ja-JP" : lang === "fr" ? "fr-FR" : "en-US";
+const formatDate = (date: Date) =>
+    new Intl.DateTimeFormat(dateLocale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    }).format(date);
+
+const isEmptyLocale = posts.length === 0;
 ---
 
 <Layout
     title={t("navBlog")}
     description={t("blogDescription")}
     image={`/${lang}/blog/og.png`}
+    noindex={isEmptyLocale}
+    availableLocales={isEmptyLocale ? [] : localesWithPosts}
 >
     <div class="max-w-4xl mx-auto px-4 py-12">
         <header class="mb-10">
@@ -35,53 +63,106 @@ const posts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.
         </header>
 
         {
-            posts.length === 0 ? (
+            isEmptyLocale && fallbackEnglishPosts.length === 0 ? (
                 <div class="border border-dashed border-gray-300 dark:border-gray-700 p-12 text-center text-gray-500 dark:text-gray-400">
                     <p class="text-base">{t("noPostsFound")}</p>
                 </div>
             ) : (
-                <div class="space-y-6">
-                    {posts.map((post) => {
-                        const slug = post.id.replace(`${lang}/`, "");
-                        const dateLocale =
-                            lang === "ja" ? "ja-JP" : lang === "fr" ? "fr-FR" : "en-US";
-                        const formattedDate = new Intl.DateTimeFormat(dateLocale, {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                        }).format(post.data.pubDate);
+                <>
+                    {isEmptyLocale && (
+                        <div class="border border-dashed border-gray-300 dark:border-gray-700 px-5 py-4 mb-6 text-sm text-gray-600 dark:text-gray-400">
+                            <p>
+                                {t("noPostsFound")} {t("showingEnglishPosts")}
+                            </p>
+                        </div>
+                    )}
 
-                        return (
-                            <article class="border border-gray-200 dark:border-gray-700 p-6 bg-white dark:bg-gray-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
-                                <a href={`/${lang}/blog/${slug}/`} class="block group">
-                                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
-                                        <h2 class="text-xl font-bold text-gray-900 dark:text-gray-50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                                            {post.data.title}
-                                        </h2>
-                                        <time
-                                            datetime={post.data.pubDate.toISOString()}
-                                            class="text-xs text-gray-500 dark:text-gray-400 shrink-0"
-                                        >
-                                            {formattedDate}
-                                        </time>
-                                    </div>
-                                    <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
-                                        {post.data.description}
-                                    </p>
-                                    {post.data.tags && post.data.tags.length > 0 && (
-                                        <div class="flex flex-wrap gap-2">
-                                            {post.data.tags.map((tag) => (
-                                                <span class="text-xs px-2.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full font-medium">
-                                                    #{tag}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </a>
-                            </article>
-                        );
-                    })}
-                </div>
+                    {posts.length > 0 && (
+                        <div class="space-y-6">
+                            {posts.map((post) => {
+                                const slug = post.id.replace(`${lang}/`, "");
+                                return (
+                                    <article class="border border-gray-200 dark:border-gray-700 p-6 bg-white dark:bg-gray-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                        <a href={`/${lang}/blog/${slug}/`} class="block group">
+                                            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
+                                                <h2 class="text-xl font-bold text-gray-900 dark:text-gray-50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                                    {post.data.title}
+                                                </h2>
+                                                <time
+                                                    datetime={post.data.pubDate.toISOString()}
+                                                    class="text-xs text-gray-500 dark:text-gray-400 shrink-0"
+                                                >
+                                                    {formatDate(post.data.pubDate)}
+                                                </time>
+                                            </div>
+                                            <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+                                                {post.data.description}
+                                            </p>
+                                            {post.data.tags && post.data.tags.length > 0 && (
+                                                <div class="flex flex-wrap gap-2">
+                                                    {post.data.tags.map((tag) => (
+                                                        <span class="text-xs px-2.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full font-medium">
+                                                            #{tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </a>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {fallbackEnglishPosts.length > 0 && (
+                        <section class={posts.length > 0 ? "mt-12" : ""}>
+                            {posts.length > 0 && (
+                                <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                                    {t("morePostsInEnglish")}
+                                </h2>
+                            )}
+                            <div class="space-y-6">
+                                {fallbackEnglishPosts.map((post) => {
+                                    const slug = post.id.replace("en/", "");
+                                    return (
+                                        <article class="border border-gray-200 dark:border-gray-700 p-6 bg-white dark:bg-gray-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
+                                            <a href={`/en/blog/${slug}/`} hreflang="en" class="block group">
+                                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
+                                                    <div class="flex items-center gap-2 flex-wrap">
+                                                        <h2 class="text-xl font-bold text-gray-900 dark:text-gray-50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                                            {post.data.title}
+                                                        </h2>
+                                                        <span class="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                                            EN
+                                                        </span>
+                                                    </div>
+                                                    <time
+                                                        datetime={post.data.pubDate.toISOString()}
+                                                        class="text-xs text-gray-500 dark:text-gray-400 shrink-0"
+                                                    >
+                                                        {formatDate(post.data.pubDate)}
+                                                    </time>
+                                                </div>
+                                                <p class="text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+                                                    {post.data.description}
+                                                </p>
+                                                {post.data.tags && post.data.tags.length > 0 && (
+                                                    <div class="flex flex-wrap gap-2">
+                                                        {post.data.tags.map((tag) => (
+                                                            <span class="text-xs px-2.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full font-medium">
+                                                                #{tag}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </a>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    )}
+                </>
             )
         }
     </div>

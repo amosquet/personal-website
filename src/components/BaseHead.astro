@@ -23,7 +23,7 @@ function getLanguageSwitchPath(targetLocale: string): string {
         return currentPath.replace(`/${locale}/`, `/${targetLocale}/`);
     }
     if (sectionLocalesForPath.includes(targetLocale)) {
-        return `/${targetLocale}/${section}/`;
+        return section ? `/${targetLocale}/${section}/` : `/${targetLocale}/`;
     }
     return `/${targetLocale}/`;
 }

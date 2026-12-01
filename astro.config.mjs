@@ -34,6 +34,18 @@ function bookCoversSync() {
   };
 }
 
+const emptyBlogLocaleUrls = new Set(
+  ["en", "fr", "ja"]
+    .filter((locale) => {
+      const dir = path.resolve("src/content/blog", locale);
+      if (!fs.existsSync(dir)) return true;
+      return fs
+        .readdirSync(dir)
+        .filter((file) => /\.(md|mdx)$/.test(file)).length === 0;
+    })
+    .map((locale) => `https://artusmosquet.com/${locale}/blog/`),
+);
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://artusmosquet.com",
@@ -83,8 +95,11 @@ export default defineConfig({
       },
       filter: (page) =>
         page !== "https://artusmosquet.com/" &&
+        page !== "https://artusmosquet.com/404/" &&
+        page !== "https://artusmosquet.com/404" &&
         page !== "https://artusmosquet.com/resume/" &&
         page !== "https://artusmosquet.com/cv/" &&
+        !emptyBlogLocaleUrls.has(page) &&
         !page.endsWith("/music/album/") &&
         !page.endsWith("/music/artist/") &&
         !/\/reading\/[0-9Xx]+\/$/.test(page),
