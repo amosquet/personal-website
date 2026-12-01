@@ -8,6 +8,7 @@ import projects from "@/data/projects.json";
 import hardwareData from "@/data/hardware.json";
 import { getProjectSlug } from "@/utils/slugify";
 import PlexNowPlaying from "@/components/PlexNowPlaying.astro";
+import GitHubContributions from "@/components/GitHubContributions.astro";
 
 export function getStaticPaths() {
     return [
@@ -429,7 +430,10 @@ const previewDevices = hardwareData.slice(0, 3);
                 </div>
             </section>
 
-            {/* 8. Condensed Daily Drivers Card (3 cols) */}
+            {/* 8. GitHub Contributions Card (3 cols) */}
+            <GitHubContributions lang={lang} class="md:col-span-3" />
+
+            {/* 9. Condensed Daily Drivers Card (3 cols) */}
             <section class="md:col-span-3 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-xs flex flex-col justify-between">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-700">
                     <h2 class="text-base font-bold text-gray-900 dark:text-gray-50 flex items-center gap-2">

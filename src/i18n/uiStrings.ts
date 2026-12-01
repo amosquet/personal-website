@@ -767,6 +767,41 @@ export const uiStrings: TypeUIStrings = {
     fr: "pistes",
     ja: "曲",
   },
+  githubContributionsTitle: {
+    en: "GitHub Contributions",
+    fr: "Contributions GitHub",
+    ja: "GitHub <ruby>貢献<rt>こうけん</rt></ruby>",
+  },
+  githubContributionsTotal: {
+    en: "contributions total",
+    fr: "contributions au total",
+    ja: "<ruby>合計<rt>ごうけい</rt></ruby>コントリビューション",
+  },
+  githubContributionSingular: {
+    en: "contribution",
+    fr: "contribution",
+    ja: "件のコントリビューション",
+  },
+  githubContributionPlural: {
+    en: "contributions",
+    fr: "contributions",
+    ja: "件のコントリビューション",
+  },
+  githubLess: {
+    en: "Less",
+    fr: "Moins",
+    ja: "少",
+  },
+  githubMore: {
+    en: "More",
+    fr: "Plus",
+    ja: "多",
+  },
+  githubUnavailable: {
+    en: "Contribution data is currently unavailable.",
+    fr: "Les données de contribution sont actuellement indisponibles.",
+    ja: "コントリビューションデータは現在利用できません。",
+  },
 };
 
 
