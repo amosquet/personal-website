@@ -48,6 +48,15 @@ function getLanguageSwitchPath(targetLocale: string): string {
         font-size: 1.25rem;
         font-weight: bold;
         margin-right: auto;
+        transition: opacity 0.15s ease;
+    }
+    .name:hover {
+        text-decoration: none;
+        opacity: 0.85;
+    }
+    .name:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 4px;
     }
     a {
         color: white;
@@ -307,11 +316,10 @@ function getLanguageSwitchPath(targetLocale: string): string {
 
 <nav>
     <div class="nav-container">
-        <div class="name">{t("siteTitle")}</div>
+        <a href={localizedSectionPath(locale, "")} class="name">{t("siteTitle")}</a>
 
         {/* Desktop links */}
         <div class="links">
-            <a href={localizedSectionPath(locale, "")}>{uiStrings["navHome"]![locale]}</a>
             <a href={localizedSectionPath(locale, "blog")}>{uiStrings["navBlog"]![locale]}</a>
             <a href={localizedSectionPath(locale, "about")}>{uiStrings["navAbout"]![locale]}</a>
             <a href={localizedSectionPath(locale, "projects")}>{uiStrings["navProjects"]![locale]}</a>
@@ -420,7 +428,6 @@ function getLanguageSwitchPath(targetLocale: string): string {
         role="navigation"
         aria-label="Mobile navigation"
     >
-        <a href={localizedSectionPath(locale, "")}>{uiStrings["navHome"]![locale]}</a>
         <a href={localizedSectionPath(locale, "blog")}>{uiStrings["navBlog"]![locale]}</a>
         <a href={localizedSectionPath(locale, "about")}>{uiStrings["navAbout"]![locale]}</a>
         <a href={localizedSectionPath(locale, "projects")}>{uiStrings["navProjects"]![locale]}</a>
