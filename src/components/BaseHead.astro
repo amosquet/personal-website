@@ -170,7 +170,7 @@ function getLanguageSwitchPath(targetLocale: string): string {
     }
 
     /* ---- Desktop breakpoint ---- */
-    @media (min-width: 640px) {
+    @media (min-width: 768px) {
         .links {
             display: flex;
         }
@@ -316,6 +316,7 @@ function getLanguageSwitchPath(targetLocale: string): string {
             <a href={localizedSectionPath(locale, "about")}>{uiStrings["navAbout"]![locale]}</a>
             <a href={localizedSectionPath(locale, "projects")}>{uiStrings["navProjects"]![locale]}</a>
             <a href={localizedSectionPath(locale, "reading")}>{uiStrings["navReading"]![locale]}</a>
+            <a href={localizedSectionPath(locale, "movies")}>{uiStrings["navMovies"]![locale]}</a>
             <a
                 href="https://status.amcloud.dev"
                 target="_blank"
@@ -425,6 +426,7 @@ function getLanguageSwitchPath(targetLocale: string): string {
         <a href={localizedSectionPath(locale, "about")}>{uiStrings["navAbout"]![locale]}</a>
         <a href={localizedSectionPath(locale, "projects")}>{uiStrings["navProjects"]![locale]}</a>
         <a href={localizedSectionPath(locale, "reading")}>{uiStrings["navReading"]![locale]}</a>
+        <a href={localizedSectionPath(locale, "movies")}>{uiStrings["navMovies"]![locale]}</a>
         <a
             href="https://status.amcloud.dev"
             target="_blank"

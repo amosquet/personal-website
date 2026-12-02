@@ -5,7 +5,7 @@ import SEO, { type Props as SEOProps } from "@/components/SEO.astro";
 
 export interface Props extends SEOProps {}
 
-const { title, description, image, type, noindex, availableLocales, article, book, project } = Astro.props;
+const { title, description, image, type, noindex, availableLocales, article, book, project, movie } = Astro.props;
 
 import { defaultLocale } from "@/i18n/i18n";
 import { uiStrings } from "@/i18n/uiStrings";
@@ -58,6 +58,7 @@ import "@/styles/global.css";
             article={article}
             book={book}
             project={project}
+            movie={movie}
         />
         <script
             defer

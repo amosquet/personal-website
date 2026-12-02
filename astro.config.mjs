@@ -17,15 +17,17 @@ function bookCoversSync() {
       "astro:build:done": async ({ dir }) => {
         try {
           const outDir = fileURLToPath(dir);
-          const coversSrc = path.resolve("public/covers");
-          const coversDest = path.join(outDir, "covers");
-          if (fs.existsSync(coversSrc)) {
-            fs.mkdirSync(coversDest, { recursive: true });
-            fs.cpSync(coversSrc, coversDest, { recursive: true });
+          for (const folder of ["covers", "posters"]) {
+            const srcDir = path.resolve("public", folder);
+            const destDir = path.join(outDir, folder);
+            if (fs.existsSync(srcDir)) {
+              fs.mkdirSync(destDir, { recursive: true });
+              fs.cpSync(srcDir, destDir, { recursive: true });
+            }
           }
         } catch (err) {
           console.error(
-            "[covers-sync] Error copying book covers to dist:",
+            "[covers-sync] Error copying media covers/posters to dist:",
             err,
           );
         }
@@ -102,7 +104,8 @@ export default defineConfig({
         !emptyBlogLocaleUrls.has(page) &&
         !page.endsWith("/music/album/") &&
         !page.endsWith("/music/artist/") &&
-        !/\/reading\/[0-9Xx]+\/$/.test(page),
+        !/\/reading\/[0-9Xx]+\/$/.test(page) &&
+        !/\/movies\/[^/]+\/$/.test(page),
     }),
   ],
 });

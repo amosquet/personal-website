@@ -1,6 +1,7 @@
 # build output
 dist/
 public/covers/
+public/posters/
 
 # generated types
 .astro/

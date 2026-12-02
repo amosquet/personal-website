@@ -1,0 +1,311 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+import { useTranslations } from "@/i18n/utils";
+import {
+  getMovies,
+  formatRuntime,
+  getRatingStars,
+  type EnrichedMovie,
+  type MovieStatus,
+} from "@/lib/movies";
+
+export async function getStaticPaths() {
+  const locales = ["en"];
+  const movies = await getMovies();
+
+  const paths = [];
+  for (const lang of locales) {
+    for (const movie of movies) {
+      paths.push({
+        params: { lang, slug: movie.slug },
+        props: { movie },
+      });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params as { lang: "en" | "fr" | "ja" };
+const { movie } = Astro.props as { movie: EnrichedMovie };
+const t = useTranslations(lang);
+
+const statusLabels: Record<MovieStatus, string> = {
+  watched: t("movieStatusWatched") || "Watched",
+  watching: t("movieStatusWatching") || "Watching",
+  planned: t("movieStatusPlanned") || "Planned",
+  dropped: t("movieStatusDropped") || "Dropped",
+};
+
+const stars = getRatingStars(movie.rating);
+const runtimeStr = formatRuntime(movie.runtime);
+const tmdbUrl = movie.tmdbId
+  ? `https://www.themoviedb.org/movie/${encodeURIComponent(movie.tmdbId)}`
+  : "";
+const imdbUrl = movie.imdbId
+  ? `https://www.imdb.com/title/${encodeURIComponent(movie.imdbId)}/`
+  : "";
+const sameAs = [tmdbUrl, imdbUrl].filter(Boolean);
+
+const pageTitle = movie.releaseYear
+  ? `${movie.title} (${movie.releaseYear})`
+  : movie.title;
+const pageDesc =
+  movie.review || movie.description || t("moviesDescription");
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  image={movie.poster || `/${lang}/movies/og.png`}
+  type="video.movie"
+  noindex={true}
+  movie={{
+    director: movie.director || undefined,
+    datePublished: movie.releaseDate || undefined,
+    durationMinutes: movie.runtime || undefined,
+    rating: movie.rating || undefined,
+    review: movie.review || undefined,
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
+  }}
+>
+  <div class="max-w-5xl mx-auto px-4 py-12">
+    <a
+      href={`/${lang}/movies/`}
+      class="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white mb-8 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-colors"
+    >
+      &larr; <Fragment set:html={t("navMovies")} />
+    </a>
+
+    <div class="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-10 md:gap-12 items-start">
+      <!-- Poster -->
+      <div class="flex justify-center md:justify-start">
+        {
+          movie.poster ? (
+            <img
+              src={movie.poster}
+              alt={`Poster for ${movie.title}`}
+              width="320"
+              height="480"
+              fetchpriority="high"
+              class="w-64 md:w-full aspect-2/3 object-cover shadow-2xl border border-gray-100 dark:border-gray-800"
+            />
+          ) : (
+            <div class="w-64 md:w-full aspect-2/3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center">
+              <Icon
+                name="mdi:movie-open-outline"
+                class="w-12 h-12 text-gray-400 dark:text-gray-500"
+              />
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Details -->
+      <div class="flex flex-col gap-6 min-w-0">
+        <div>
+          <h1 class="text-3xl sm:text-5xl font-black text-gray-900 dark:text-gray-50 leading-tight tracking-tight">
+            {movie.title}
+            {
+              movie.releaseYear && (
+                <span class="font-normal text-gray-400 dark:text-gray-500">
+                  {" "}({movie.releaseYear})
+                </span>
+              )
+            }
+          </h1>
+          {
+            movie.director && (
+              <p class="text-xl text-gray-600 dark:text-gray-400 mt-2">
+                {t("movieDirectedBy")} {movie.director}
+              </p>
+            )
+          }
+        </div>
+
+        <!-- Metadata Strip -->
+        <div class="text-[11px] font-bold text-gray-600 dark:text-gray-400 border-y border-gray-200 dark:border-gray-700 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 uppercase tracking-wider">
+          <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-600">
+            {statusLabels[movie.status]}
+          </span>
+
+          {
+            movie.rating > 0 && (
+              <span
+                class="inline-flex items-center gap-1.5 text-gray-900 dark:text-gray-100"
+                role="img"
+                aria-label={`Rated ${stars.formatted}`}
+              >
+                <span class="inline-flex items-center">
+                  {Array.from({ length: stars.full }).map(() => (
+                    <Icon name="mdi:star" class="w-4 h-4" aria-hidden="true" />
+                  ))}
+                  {stars.half && (
+                    <Icon name="mdi:star-half-full" class="w-4 h-4" aria-hidden="true" />
+                  )}
+                  {Array.from({ length: stars.empty }).map(() => (
+                    <Icon
+                      name="mdi:star-outline"
+                      class="w-4 h-4 text-gray-300 dark:text-gray-600"
+                      aria-hidden="true"
+                    />
+                  ))}
+                </span>
+                <span class="font-mono">{stars.formatted}</span>
+              </span>
+            )
+          }
+
+          {
+            movie.releaseYear && (
+              <span class="inline-flex items-center gap-1">
+                <Icon name="mdi:calendar" class="w-3.5 h-3.5" aria-hidden="true" />
+                {movie.releaseYear}
+              </span>
+            )
+          }
+
+          {
+            runtimeStr && (
+              <span class="inline-flex items-center gap-1">
+                <Icon name="mdi:clock-outline" class="w-3.5 h-3.5" aria-hidden="true" />
+                {runtimeStr}
+              </span>
+            )
+          }
+
+          {
+            movie.startDate && (
+              <span>
+                {t("movieStartedOn")}: {movie.startDate.substring(0, 10)}
+              </span>
+            )
+          }
+
+          {
+            movie.endDate && (
+              <span>
+                {t("movieWatchedOn")}: {movie.endDate.substring(0, 10)}
+              </span>
+            )
+          }
+
+          {
+            movie.rewatchCount > 0 && (
+              <span class="inline-flex items-center gap-1">
+                <Icon name="mdi:refresh" class="w-3.5 h-3.5" aria-hidden="true" />
+                {t("movieRewatches")}: {movie.rewatchCount}
+              </span>
+            )
+          }
+        </div>
+
+        <!-- Personal Review -->
+        {
+          movie.review && (
+            <section aria-labelledby="movie-review-heading">
+              <h2
+                id="movie-review-heading"
+                class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5"
+              >
+                <Icon name="mdi:comment-quote-outline" class="w-4 h-4" aria-hidden="true" />
+                {t("movieReview")}
+              </h2>
+              <blockquote class="border-l-2 border-gray-900 dark:border-gray-200 pl-4 py-2 bg-gray-50 dark:bg-gray-800/60 text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-line">
+                {movie.review}
+              </blockquote>
+            </section>
+          )
+        }
+
+        <!-- Synopsis -->
+        {
+          movie.description && (
+            <section aria-labelledby="movie-synopsis-heading">
+              <h2
+                id="movie-synopsis-heading"
+                class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2"
+              >
+                {t("movieSynopsis")}
+              </h2>
+              <p
+                id="synopsis"
+                class="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed line-clamp-4 whitespace-pre-line"
+              >
+                {movie.description}
+              </p>
+              <button
+                type="button"
+                id="toggle-synopsis"
+                class="mt-2 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white underline cursor-pointer hidden"
+                data-more={t("readMore")}
+                data-less={t("readLess")}
+              >
+                {t("readMore")}
+              </button>
+            </section>
+          )
+        }
+
+        <!-- External Links -->
+        {
+          (tmdbUrl || imdbUrl) && (
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              {tmdbUrl && (
+                <a
+                  href={tmdbUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs font-bold uppercase tracking-wider text-gray-800 dark:text-gray-200 hover:border-gray-900 dark:hover:border-gray-300 transition-colors"
+                >
+                  <span>{t("viewOnTmdb")}</span>
+                  <Icon name="mdi:open-in-new" class="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {imdbUrl && (
+                <a
+                  href={imdbUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-xs font-bold uppercase tracking-wider text-gray-800 dark:text-gray-200 hover:border-gray-900 dark:hover:border-gray-300 transition-colors"
+                >
+                  <span>{t("viewOnImdb")}</span>
+                  <Icon name="mdi:open-in-new" class="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )
+        }
+
+        <p class="text-xs text-gray-400 dark:text-gray-500 italic mt-2">
+          {t("movieTmdbCredit")}
+        </p>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script is:inline>
+  (() => {
+    const synopsis = document.getElementById("synopsis");
+    const button = document.getElementById("toggle-synopsis");
+    if (!synopsis || !button) return;
+
+    setTimeout(() => {
+      if (synopsis.scrollHeight > synopsis.clientHeight) {
+        button.classList.remove("hidden");
+      }
+    }, 0);
+
+    button.addEventListener("click", () => {
+      const isClamped = synopsis.classList.contains("line-clamp-4");
+      if (isClamped) {
+        synopsis.classList.remove("line-clamp-4");
+        button.textContent = button.getAttribute("data-less") || "Read less";
+      } else {
+        synopsis.classList.add("line-clamp-4");
+        button.textContent = button.getAttribute("data-more") || "Read more";
+      }
+    });
+  })();
+</script>

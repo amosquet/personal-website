@@ -1,0 +1,447 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { Icon } from "astro-icon/components";
+import { useTranslations } from "@/i18n/utils";
+import {
+  getMovies,
+  formatRuntime,
+  getRatingStars,
+  type EnrichedMovie,
+  type MovieStatus,
+} from "@/lib/movies";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "en" } }];
+}
+
+const { lang } = Astro.params as { lang: "en" | "fr" | "ja" };
+const t = useTranslations(lang);
+const movies: EnrichedMovie[] = await getMovies();
+
+const watchedCount = movies.filter((m) => m.status === "watched").length;
+const watchingCount = movies.filter((m) => m.status === "watching").length;
+const plannedCount = movies.filter((m) => m.status === "planned").length;
+const droppedCount = movies.filter((m) => m.status === "dropped").length;
+const watchlistCount = watchingCount + plannedCount;
+
+const ratedMovies = movies.filter((m) => m.rating > 0);
+const avgRating =
+  ratedMovies.length > 0
+    ? (
+        ratedMovies.reduce((sum, m) => sum + m.rating, 0) / ratedMovies.length
+      ).toFixed(1)
+    : null;
+
+const totalWatchMinutes = movies
+  .filter((m) => m.status === "watched" && m.runtime > 0)
+  .reduce((sum, m) => sum + m.runtime * (1 + m.rewatchCount), 0);
+const totalWatchTimeStr = formatRuntime(totalWatchMinutes);
+
+const statusLabels: Record<MovieStatus, string> = {
+  watched: t("movieStatusWatched") || "Watched",
+  watching: t("movieStatusWatching") || "Watching",
+  planned: t("movieStatusPlanned") || "Planned",
+  dropped: t("movieStatusDropped") || "Dropped",
+};
+
+const filterTabs: Array<{ key: "all" | MovieStatus; label: string; count: number }> = [
+  { key: "all", label: t("movieStatusAll") || "All", count: movies.length },
+  { key: "watched", label: statusLabels.watched, count: watchedCount },
+  { key: "watching", label: statusLabels.watching, count: watchingCount },
+  { key: "planned", label: statusLabels.planned, count: plannedCount },
+  { key: "dropped", label: statusLabels.dropped, count: droppedCount },
+];
+---
+
+<Layout
+  title={t("navMovies")}
+  description={t("moviesDescription")}
+  image={`/${lang}/movies/og.png`}
+>
+  <div class="max-w-5xl mx-auto px-4 py-12 space-y-10">
+    <!-- Header -->
+    <header>
+      <a
+        href={`/${lang}/`}
+        class="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white mb-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-colors"
+      >
+        &larr; <Fragment set:html={t("navHome")} />
+      </a>
+
+      <div class="pb-6 border-b border-gray-200 dark:border-gray-700">
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-50 tracking-tight mb-2">
+          <Fragment set:html={t("navMovies")} />
+        </h1>
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-2xl">
+          <Fragment set:html={t("moviesSubtitle")} />
+        </p>
+      </div>
+    </header>
+
+    {
+      movies.length > 0 && (
+        <>
+          <!-- Stats Bar -->
+          <section
+            aria-label="Movie statistics"
+            class="grid grid-cols-2 sm:grid-cols-4 gap-3"
+          >
+            <div class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+                {t("movieStatWatched")}
+              </div>
+              <div class="text-2xl font-black text-gray-900 dark:text-gray-50 tracking-tight">
+                {watchedCount}
+              </div>
+            </div>
+
+            <div class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+                {t("movieStatWatchlist")}
+              </div>
+              <div class="text-2xl font-black text-gray-900 dark:text-gray-50 tracking-tight">
+                {watchlistCount}
+              </div>
+            </div>
+
+            <div class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+                {t("movieStatAvgRating")}
+              </div>
+              <div class="text-2xl font-black text-gray-900 dark:text-gray-50 tracking-tight">
+                {avgRating ? `${avgRating}/5` : "—"}
+              </div>
+            </div>
+
+            <div class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+                {t("movieStatWatchTime")}
+              </div>
+              <div class="text-2xl font-black text-gray-900 dark:text-gray-50 tracking-tight">
+                {totalWatchTimeStr || "—"}
+              </div>
+            </div>
+          </section>
+
+          <!-- Filter & Sort Toolbar -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+            <div
+              class="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Filter movies by status"
+            >
+              {filterTabs.map((tab) => {
+                const isDefault = tab.key === "all";
+                return (
+                  <button
+                    type="button"
+                    data-filter-btn={tab.key}
+                    data-label={tab.label}
+                    aria-pressed={isDefault ? "true" : "false"}
+                    class:list={[
+                      "px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors cursor-pointer inline-flex items-center gap-1.5",
+                      isDefault
+                        ? "bg-black dark:bg-gray-100 text-white dark:text-gray-900 border-black dark:border-gray-100"
+                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-gray-900 dark:hover:border-gray-400",
+                    ]}
+                  >
+                    <span>{tab.label}</span>
+                    <span class="font-mono text-[10px] opacity-75">({tab.count})</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div class="flex items-center gap-2 self-start md:self-auto">
+              <label
+                for="movie-sort"
+                class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 whitespace-nowrap"
+              >
+                {t("movieSortLabel")}
+              </label>
+              <select
+                id="movie-sort"
+                class="bg-white dark:bg-gray-800 px-3 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 text-xs font-semibold focus:outline-none focus:border-gray-900 dark:focus:border-gray-300 transition-colors cursor-pointer"
+              >
+                <option value="recent">{t("movieSortRecent")}</option>
+                <option value="rating">{t("movieSortRating")}</option>
+                <option value="year">{t("movieSortYear")}</option>
+                <option value="title">{t("movieSortTitle")}</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="movies-status" role="status" class="sr-only" />
+        </>
+      )
+    }
+
+    <!-- Movie Poster Grid / Empty State -->
+    {
+      movies.length === 0 ? (
+        <div class="border border-dashed border-gray-300 dark:border-gray-700 p-12 text-center bg-gray-50 dark:bg-gray-800/40">
+          <Icon
+            name="mdi:movie-open-outline"
+            class="w-10 h-10 text-gray-400 dark:text-gray-500 mx-auto mb-3"
+          />
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {t("movieEmptyState")}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div
+            id="movies-grid"
+            class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"
+          >
+            {movies.map((movie, idx) => {
+              const stars = getRatingStars(movie.rating);
+              const runtimeStr = formatRuntime(movie.runtime);
+              const activityDate = (movie.endDate || movie.startDate || "").substring(0, 10);
+
+              return (
+                <a
+                  href={`/${lang}/movies/${movie.slug}/`}
+                  data-movie-card
+                  data-status={movie.status}
+                  data-default-order={String(idx)}
+                  data-rating={String(movie.rating)}
+                  data-year={movie.releaseYear || "0"}
+                  data-title={movie.title.toLowerCase()}
+                  class:list={[
+                    "movie-card group border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-900 dark:hover:border-gray-400 transition-colors flex flex-col shadow-xs",
+                    idx >= 8 && "movie-card-deferred",
+                  ]}
+                >
+                  <div class="aspect-2/3 w-full bg-gray-50 dark:bg-gray-700/60 border-b border-gray-100 dark:border-gray-700 overflow-hidden flex items-center justify-center">
+                    {movie.poster ? (
+                      <img
+                        src={movie.poster}
+                        alt={`Poster for ${movie.title}`}
+                        width="300"
+                        height="450"
+                        fetchpriority={idx < 2 ? "high" : undefined}
+                        loading={idx >= 4 ? "lazy" : undefined}
+                        decoding={idx >= 4 ? "async" : undefined}
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <Icon
+                        name="mdi:movie-open-outline"
+                        class="w-10 h-10 text-gray-400 dark:text-gray-500"
+                      />
+                    )}
+                  </div>
+
+                  <div class="p-4 flex flex-col flex-1 gap-2">
+                    <div>
+                      <h2 class="text-sm sm:text-base font-bold text-gray-900 dark:text-gray-50 line-clamp-2 leading-snug group-hover:underline">
+                        {movie.title}
+                      </h2>
+                      {(movie.director || movie.releaseYear) && (
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">
+                          {movie.director}
+                          {movie.director && movie.releaseYear ? " · " : ""}
+                          {movie.releaseYear}
+                        </p>
+                      )}
+                    </div>
+
+                    <div class="mt-auto pt-2.5 border-t border-gray-100 dark:border-gray-700 flex flex-col gap-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
+                          {statusLabels[movie.status]}
+                        </span>
+
+                        {movie.rating > 0 ? (
+                          <div
+                            class="inline-flex items-center gap-0.5 text-gray-900 dark:text-gray-100"
+                            role="img"
+                            aria-label={`Rated ${stars.formatted}`}
+                          >
+                            {Array.from({ length: stars.full }).map(() => (
+                              <Icon name="mdi:star" class="w-3.5 h-3.5" aria-hidden="true" />
+                            ))}
+                            {stars.half && (
+                              <Icon name="mdi:star-half-full" class="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                            {Array.from({ length: stars.empty }).map(() => (
+                              <Icon
+                                name="mdi:star-outline"
+                                class="w-3.5 h-3.5 text-gray-300 dark:text-gray-600"
+                                aria-hidden="true"
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <span class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                            {t("movieUnrated")}
+                          </span>
+                        )}
+                      </div>
+
+                      {(activityDate || runtimeStr || movie.rewatchCount > 0 || movie.review) && (
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-gray-500 dark:text-gray-400">
+                          <span class="truncate">
+                            {activityDate || runtimeStr}
+                          </span>
+                          <span class="inline-flex items-center gap-1.5 shrink-0">
+                            {movie.rewatchCount > 0 && (
+                              <span title={`${movie.rewatchCount} ${t("movieRewatches")}`}>
+                                ↻{movie.rewatchCount}
+                              </span>
+                            )}
+                            {movie.review && (
+                              <Icon
+                                name="mdi:comment-quote-outline"
+                                class="w-3.5 h-3.5 text-gray-500 dark:text-gray-400"
+                                aria-label="Has review"
+                              />
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+
+          <div
+            id="movies-empty-filter"
+            class="hidden border border-dashed border-gray-300 dark:border-gray-700 p-10 text-center bg-gray-50 dark:bg-gray-800/40 text-sm text-gray-500 dark:text-gray-400"
+          >
+            {t("movieEmptyFilter")}
+          </div>
+        </>
+      )
+    }
+
+    <p class="text-xs text-gray-400 dark:text-gray-500 italic pt-4 text-center">
+      {t("movieTmdbCredit")}
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .movie-card {
+    view-transition-name: match-element;
+  }
+
+  .movie-card-deferred {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 380px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const grid = document.getElementById("movies-grid");
+    const sortSelect = document.getElementById("movie-sort");
+    const statusEl = document.getElementById("movies-status");
+    const emptyFilterEl = document.getElementById("movies-empty-filter");
+    const filterButtons = Array.from(document.querySelectorAll("[data-filter-btn]"));
+
+    if (!grid || filterButtons.length === 0) return;
+
+    const cards = Array.from(grid.querySelectorAll("[data-movie-card]"));
+    let activeFilter = "all";
+    let activeLabel = filterButtons[0]?.getAttribute("data-label") || "All";
+    let activeSort = sortSelect ? sortSelect.value : "recent";
+
+    function reorderNodes(container, orderedNodes) {
+      const useMoveBefore = Object.hasOwn(Element.prototype, "moveBefore");
+      for (const node of orderedNodes) {
+        if (useMoveBefore) {
+          container.moveBefore(node, null);
+        } else {
+          container.append(node);
+        }
+      }
+    }
+
+    function applyFilterAndSort() {
+      const sortedCards = [...cards].sort((a, b) => {
+        if (activeSort === "rating") {
+          const diff = Number(b.dataset.rating || 0) - Number(a.dataset.rating || 0);
+          if (diff !== 0) return diff;
+        } else if (activeSort === "year") {
+          const diff = Number(b.dataset.year || 0) - Number(a.dataset.year || 0);
+          if (diff !== 0) return diff;
+        } else if (activeSort === "title") {
+          const cmp = (a.dataset.title || "").localeCompare(b.dataset.title || "");
+          if (cmp !== 0) return cmp;
+        }
+        return Number(a.dataset.defaultOrder || 0) - Number(b.dataset.defaultOrder || 0);
+      });
+
+      let visibleCount = 0;
+
+      const updateDom = () => {
+        reorderNodes(grid, sortedCards);
+        for (const card of sortedCards) {
+          const matches = activeFilter === "all" || card.dataset.status === activeFilter;
+          card.classList.toggle("hidden", !matches);
+          if (matches) visibleCount += 1;
+        }
+        if (emptyFilterEl) {
+          emptyFilterEl.classList.toggle("hidden", visibleCount > 0);
+        }
+      };
+
+      if (cards.length <= 200 && grid.startViewTransition) {
+        grid.startViewTransition(updateDom);
+      } else if (cards.length <= 200 && document.startViewTransition) {
+        document.startViewTransition(updateDom);
+      } else {
+        updateDom();
+      }
+
+      if (statusEl) {
+        const sortText = sortSelect?.selectedOptions?.[0]?.textContent || activeSort;
+        statusEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "movie" : "movies"} in ${activeLabel}, sorted by ${sortText}`;
+      }
+    }
+
+    for (const btn of filterButtons) {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter-btn") || "all";
+        activeLabel = btn.getAttribute("data-label") || activeFilter;
+
+        for (const other of filterButtons) {
+          const isSelected = other === btn;
+          other.setAttribute("aria-pressed", isSelected ? "true" : "false");
+          other.classList.toggle("bg-black", isSelected);
+          other.classList.toggle("dark:bg-gray-100", isSelected);
+          other.classList.toggle("text-white", isSelected);
+          other.classList.toggle("dark:text-gray-900", isSelected);
+          other.classList.toggle("border-black", isSelected);
+          other.classList.toggle("dark:border-gray-100", isSelected);
+
+          other.classList.toggle("bg-white", !isSelected);
+          other.classList.toggle("dark:bg-gray-800", !isSelected);
+          other.classList.toggle("text-gray-700", !isSelected);
+          other.classList.toggle("dark:text-gray-300", !isSelected);
+          other.classList.toggle("border-gray-200", !isSelected);
+          other.classList.toggle("dark:border-gray-700", !isSelected);
+        }
+
+        applyFilterAndSort();
+      });
+    }
+
+    sortSelect?.addEventListener("change", () => {
+      activeSort = sortSelect.value;
+      applyFilterAndSort();
+    });
+  })();
+</script>

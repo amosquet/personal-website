@@ -802,6 +802,161 @@ export const uiStrings: TypeUIStrings = {
     fr: "Les données de contribution sont actuellement indisponibles.",
     ja: "コントリビューションデータは現在利用できません。",
   },
+  navMovies: {
+    en: "Movies",
+    fr: "Films",
+    ja: "<ruby>映画<rt>えいが</rt></ruby>",
+  },
+  moviesDescription: {
+    en: "Movies Artus Mosquet has watched, is currently watching, or plans to watch, tracked with Shisho.",
+    fr: "Films qu'Artus Mosquet a vus, regarde actuellement ou prévoit de voir, suivis avec Shisho.",
+    ja: "モスケ アルテゥスが観た映画、視聴中の映画、観たい映画をShishoで記録したリスト。",
+  },
+  moviesSubtitle: {
+    en: "A log of films I've watched, rated, and queued up, synced from Shisho.",
+    fr: "Un journal des films que j'ai vus, notés et mis en file d'attente, synchronisé depuis Shisho.",
+    ja: "Shishoと連携して記録している、鑑賞済み・視聴中・観たい映画のログです。",
+  },
+  movieStatusAll: {
+    en: "All",
+    fr: "Tous",
+    ja: "すべて",
+  },
+  movieStatusWatched: {
+    en: "Watched",
+    fr: "Vus",
+    ja: "鑑賞済み",
+  },
+  movieStatusWatching: {
+    en: "Watching",
+    fr: "En cours",
+    ja: "視聴中",
+  },
+  movieStatusPlanned: {
+    en: "Planned",
+    fr: "À voir",
+    ja: "観たい",
+  },
+  movieStatusDropped: {
+    en: "Dropped",
+    fr: "Abandonnés",
+    ja: "視聴中止",
+  },
+  movieSortLabel: {
+    en: "Sort by",
+    fr: "Trier par",
+    ja: "並び替え",
+  },
+  movieSortRecent: {
+    en: "Recently Logged",
+    fr: "Récemment ajoutés",
+    ja: "最近の記録順",
+  },
+  movieSortRating: {
+    en: "Highest Rated",
+    fr: "Mieux notés",
+    ja: "評価の高い順",
+  },
+  movieSortYear: {
+    en: "Release Year",
+    fr: "Année de sortie",
+    ja: "公開年順",
+  },
+  movieSortTitle: {
+    en: "Title (A–Z)",
+    fr: "Titre (A–Z)",
+    ja: "タイトル順",
+  },
+  movieStatWatched: {
+    en: "Watched",
+    fr: "Films vus",
+    ja: "鑑賞済み",
+  },
+  movieStatWatchlist: {
+    en: "Watchlist",
+    fr: "À voir",
+    ja: "ウォッチリスト",
+  },
+  movieStatAvgRating: {
+    en: "Avg Rating",
+    fr: "Note moyenne",
+    ja: "平均評価",
+  },
+  movieStatWatchTime: {
+    en: "Watch Time",
+    fr: "Temps total",
+    ja: "総鑑賞時間",
+  },
+  movieDirectedBy: {
+    en: "Directed by",
+    fr: "Réalisé par",
+    ja: "監督：",
+  },
+  movieReview: {
+    en: "Notes & Review",
+    fr: "Notes & Critique",
+    ja: "感想・レビュー",
+  },
+  movieSynopsis: {
+    en: "Synopsis",
+    fr: "Synopsis",
+    ja: "あらすじ",
+  },
+  movieRewatches: {
+    en: "Rewatches",
+    fr: "Visionnages",
+    ja: "再視聴",
+  },
+  movieRuntime: {
+    en: "Runtime",
+    fr: "Durée",
+    ja: "上映時間",
+  },
+  movieReleaseYear: {
+    en: "Year",
+    fr: "Année",
+    ja: "公開年",
+  },
+  movieWatchedOn: {
+    en: "Watched",
+    fr: "Vu le",
+    ja: "鑑賞日",
+  },
+  movieStartedOn: {
+    en: "Started",
+    fr: "Commencé",
+    ja: "開始日",
+  },
+  movieUnrated: {
+    en: "Unrated",
+    fr: "Non noté",
+    ja: "未評価",
+  },
+  movieEmptyState: {
+    en: "No movies logged yet. Check back soon!",
+    fr: "Aucun film enregistré pour le moment. Revenez bientôt !",
+    ja: "まだ映画が記録されていません。また後ほどご確認ください！",
+  },
+  movieEmptyFilter: {
+    en: "No movies match this filter.",
+    fr: "Aucun film ne correspond à ce filtre.",
+    ja: "この条件に一致する映画はありません。",
+  },
+  movieTmdbCredit: {
+    en: "Metadata & posters via TMDB / iTunes",
+    fr: "Métadonnées & affiches via TMDB / iTunes",
+    ja: "メタデータ・ポスター提供: TMDB / iTunes",
+  },
+  viewOnTmdb: {
+    en: "View on TMDB",
+    fr: "Voir sur TMDB",
+    ja: "TMDBで見る",
+  },
+  viewOnImdb: {
+    en: "View on IMDb",
+    fr: "Voir sur IMDb",
+    ja: "IMDbで見る",
+  },
 };
 
 
