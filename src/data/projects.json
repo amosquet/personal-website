@@ -16,6 +16,26 @@
     ]
   },
   {
+    "name": "Jukebox",
+    "caption": "Music queue for Hack Night",
+    "description": "Jukebox brings music to Purdue Hackers Hack Night! It plays music and lets members sign in with Purdue Hackers ID to request songs in the queue.\nIt also includes two visualizers to spice things up: a reactive sound-wave bar mode and a MilkDrop visualizer.\nBuilt with Astro, Bun, React, and SQLite, paired with a local Python audio worker using yt-dlp and FFmpeg to resolve and prepare seekable audio.",
+    "githubUrl": "https://github.com/purduehackers/jukebox",
+    "liveUrl": "https://jukebox.purduehackers.com",
+    "language": "TypeScript",
+    "techStack": [
+      "TypeScript",
+      "Astro",
+      "Bun",
+      "React",
+      "Tailwind CSS",
+      "SQLite",
+      "Python",
+      "yt-dlp",
+      "FFmpeg",
+      "Butterchurn"
+    ]
+  },
+  {
     "name": "Print Hive v1",
     "caption": "Print queue for Purdue Hive Makerspace",
     "description": "An easy way for members of the Hive and Purdue Hackers to submit prints and get print-time estimates.\nPurdue Hackers members sign in via ID (Squid) and Hive members sign in with their Purdue email (emails are whitelisted).\nOperators can then easily view the queue, download and open prints directly in the slicer, and status updates are automatically sent to users.\nA fully automated next-generation version (printhive-sd) is currently in development as my Purdue ECE Senior Design project: https://github.com/amosquet/printhive-sd",
