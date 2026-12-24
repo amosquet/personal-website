@@ -1,7 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations } from "@/i18n/utils";
-import { getBooks, type EnrichedBook } from "@/lib/books";
+import { getBooks, getBookProgress, type EnrichedBook } from "@/lib/books";
 
 export async function getStaticPaths() {
     const locales = ["en"];
@@ -25,6 +25,7 @@ const t = useTranslations(lang);
 
 const fullDescription = book.description;
 const coverHiRes = book.cover;
+const progress = getBookProgress(book);
 ---
 
 <Layout
@@ -75,6 +76,48 @@ const coverHiRes = book.cover;
                         <span>END: {(book.endDate || book.completed)?.substring(0, 10)}</span>
                     )}
                 </div>
+
+                {progress.hasProgress && (
+                    progress.percent !== null ? (
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                    <Fragment set:html={t("readingProgress")} />
+                                </span>
+                                <span class="font-mono text-gray-800 dark:text-gray-200">
+                                    {progress.currentPage} / {progress.totalPages} {t("pages")} ({progress.percent}%)
+                                </span>
+                            </div>
+                            <div
+                                class="w-full h-2 bg-gray-100 dark:bg-gray-700 overflow-hidden border border-gray-200/60 dark:border-gray-600/60"
+                                role="progressbar"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow={progress.percent}
+                                aria-label="Reading progress"
+                            >
+                                <div
+                                    class:list={[
+                                        "h-full transition-all",
+                                        progress.percent >= 100
+                                            ? "bg-emerald-600 dark:bg-emerald-400"
+                                            : "bg-blue-600 dark:bg-blue-400",
+                                    ]}
+                                    style={`width: ${progress.percent}%`}
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        <div class="text-xs font-bold text-gray-600 dark:text-gray-300">
+                            <span class="uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                <Fragment set:html={t("readingProgress")} />:
+                            </span>{" "}
+                            <span class="font-mono">
+                                {t("page")} {progress.currentPage}
+                            </span>
+                        </div>
+                    )
+                )}
 
                 <div id="description-wrapper" class="relative">
                     <div

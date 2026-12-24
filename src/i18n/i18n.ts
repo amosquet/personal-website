@@ -41,6 +41,7 @@ export const sectionLocales: Record<string, readonly string[]> = {
     privacy: locales,
     faq: ["en"],
     hardware: ["en"],
+    movies: ["en"],
     music: ["en"],
     now: ["en"],
     projects: ["en"],

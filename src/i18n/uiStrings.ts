@@ -802,6 +802,121 @@ export const uiStrings: TypeUIStrings = {
     fr: "Les données de contribution sont actuellement indisponibles.",
     ja: "コントリビューションデータは現在利用できません。",
   },
+  navMovies: {
+    en: "Movies",
+    fr: "Films",
+    ja: "映画リスト",
+  },
+  moviesDescription: {
+    en: "Movies Artus Mosquet is watching, has watched, or plans to watch.",
+    fr: "Films qu'Artus Mosquet regarde, a vus ou prévoit de voir.",
+    ja: "モスケ アルテゥスが視聴中・視聴済み・視聴予定の映画リスト。",
+  },
+  recentlyWatchedTitle: {
+    en: "Recently Watched",
+    fr: "Vus récemment",
+    ja: "<ruby>最近<rt>さいきん</rt></ruby><ruby>観<rt>み</rt></ruby>た<ruby>映画<rt>えいが</rt></ruby>",
+  },
+  viewMoviesList: {
+    en: "View movies list →",
+    fr: "Voir la liste de films →",
+    ja: "映画リストを見る →",
+  },
+  watched: {
+    en: "Watched",
+    fr: "Vu",
+    ja: "視聴日",
+  },
+  noMoviesYet: {
+    en: "No movies logged yet.",
+    fr: "Aucun film enregistré pour le moment.",
+    ja: "まだ記録された映画はありません。",
+  },
+  tmdbCredit: {
+    en: "Data provided by TMDB",
+    fr: "Données fournies par TMDB",
+    ja: "TMDBのデータを使用しています",
+  },
+  directedBy: {
+    en: "Directed by",
+    fr: "Réalisé par",
+    ja: "監督：",
+  },
+  movieReview: {
+    en: "My Notes",
+    fr: "Mes notes",
+    ja: "メモ・感想",
+  },
+  moviesWatchedCount: {
+    en: "watched",
+    fr: "vus",
+    ja: "本視聴済み",
+  },
+  moviesWatchingCount: {
+    en: "watching",
+    fr: "en cours",
+    ja: "本視聴中",
+  },
+  moviesPlannedCount: {
+    en: "planned",
+    fr: "à voir",
+    ja: "本観たい",
+  },
+  moreMovies: {
+    en: "more movies",
+    fr: "autres films",
+    ja: "本の映画",
+  },
+  readingProgress: {
+    en: "Reading Progress",
+    fr: "Progression",
+    ja: "<ruby>読書<rt>どくしょ</rt></ruby><ruby>進捗<rt>しんちょく</rt></ruby>",
+  },
+  pages: {
+    en: "pages",
+    fr: "pages",
+    ja: "ページ",
+  },
+  page: {
+    en: "Page",
+    fr: "Page",
+    ja: "ページ",
+  },
+  statusSectionReading: {
+    en: "Currently Reading",
+    fr: "En cours de lecture",
+    ja: "読書中",
+  },
+  statusSectionRead: {
+    en: "Read",
+    fr: "Lus",
+    ja: "読了",
+  },
+  statusSectionWatching: {
+    en: "Currently Watching",
+    fr: "En cours de visionnage",
+    ja: "視聴中",
+  },
+  statusSectionWatched: {
+    en: "Watched",
+    fr: "Vus",
+    ja: "視聴済み",
+  },
+  statusSectionPlanned: {
+    en: "Planned",
+    fr: "À découvrir",
+    ja: "予定",
+  },
+  statusSectionDropped: {
+    en: "Dropped",
+    fr: "Abandonnés",
+    ja: "中断",
+  },
+  statusSectionOther: {
+    en: "Other",
+    fr: "Autres",
+    ja: "その他",
+  },
 };
 
 

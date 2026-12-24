@@ -22,6 +22,13 @@ export interface Props {
     author?: string;
     isbn?: string;
   };
+  movie?: {
+    director?: string;
+    dateCreated?: string;
+    duration?: string;
+    ratingValue?: number;
+    sameAs?: string[];
+  };
   project?: {
     name: string;
     description?: string;
@@ -40,6 +47,7 @@ const {
   availableLocales,
   article,
   book,
+  movie,
   project,
 } = Astro.props;
 
@@ -166,6 +174,7 @@ const sectionNameMap: Record<string, string | undefined> = {
   blog: cleanText(uiStrings.navBlog?.[locale]),
   projects: cleanText(uiStrings.navProjects?.[locale]),
   reading: cleanText(uiStrings.navReading?.[locale]),
+  movies: cleanText(uiStrings.navMovies?.[locale]),
   hardware: cleanText(uiStrings.navHardware?.[locale]),
   music: cleanText(uiStrings.musicPageTitle?.[locale]),
   faq: cleanText(uiStrings.faq?.[locale]),
@@ -284,6 +293,44 @@ if (type === "article" && article) {
         ? { author: { "@type": "Person", name: cleanText(book.author) } }
         : {}),
       ...(book.isbn ? { isbn: book.isbn } : {}),
+    },
+  };
+} else if (type === "video.movie" && movie) {
+  pageEntitySchema = {
+    "@type": "WebPage",
+    "@id": canonicalUrl,
+    url: canonicalUrl,
+    name: fullTitle,
+    description: cleanDesc,
+    inLanguage: locale,
+    isPartOf: { "@id": websiteId },
+    ...(breadcrumbSchema ? { breadcrumb: { "@id": breadcrumbId } } : {}),
+    mainEntity: {
+      "@type": "Movie",
+      name: cleanTitleText || fullTitle,
+      image: imageUrl,
+      ...(movie.director
+        ? { director: { "@type": "Person", name: cleanText(movie.director) } }
+        : {}),
+      ...(movie.dateCreated ? { dateCreated: movie.dateCreated } : {}),
+      ...(movie.duration ? { duration: movie.duration } : {}),
+      ...(movie.sameAs && movie.sameAs.length > 0
+        ? { sameAs: movie.sameAs }
+        : {}),
+      ...(movie.ratingValue && movie.ratingValue > 0
+        ? {
+            review: {
+              "@type": "Review",
+              author: { "@id": personId },
+              reviewRating: {
+                "@type": "Rating",
+                ratingValue: movie.ratingValue,
+                bestRating: 5,
+                worstRating: 0.5,
+              },
+            },
+          }
+        : {}),
     },
   };
 } else {

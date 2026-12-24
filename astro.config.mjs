@@ -102,7 +102,8 @@ export default defineConfig({
         !emptyBlogLocaleUrls.has(page) &&
         !page.endsWith("/music/album/") &&
         !page.endsWith("/music/artist/") &&
-        !/\/reading\/[0-9Xx]+\/$/.test(page),
+        !/\/reading\/[0-9Xx]+\/$/.test(page) &&
+        !/\/movies\/[^/]+\/$/.test(page),
     }),
   ],
 });

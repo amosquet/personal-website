@@ -11,6 +11,43 @@ import { getBooks, type EnrichedBook } from "@/lib/books";
 
 const t = useTranslations(lang);
 const enrichedBooks: EnrichedBook[] = await getBooks();
+
+const sections = [
+    {
+        key: "reading",
+        label: t("statusSectionReading"),
+        items: enrichedBooks.filter(
+            (b) => b.status === "reading" || b.status === "currently-reading",
+        ),
+    },
+    {
+        key: "planned",
+        label: t("statusSectionPlanned"),
+        items: enrichedBooks.filter((b) => b.status === "planned"),
+    },
+    {
+        key: "read",
+        label: t("statusSectionRead"),
+        items: enrichedBooks.filter((b) => b.status === "read"),
+    },
+    {
+        key: "dropped",
+        label: t("statusSectionDropped"),
+        items: enrichedBooks.filter((b) => b.status === "dropped"),
+    },
+    {
+        key: "other",
+        label: t("statusSectionOther"),
+        items: enrichedBooks.filter(
+            (b) =>
+                b.status !== "reading" &&
+                b.status !== "currently-reading" &&
+                b.status !== "read" &&
+                b.status !== "planned" &&
+                b.status !== "dropped",
+        ),
+    },
+].filter((section) => section.items.length > 0);
 ---
 
 <Layout
@@ -42,59 +79,75 @@ const enrichedBooks: EnrichedBook[] = await getBooks();
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {
-                enrichedBooks.map((book) => (
-                    <a
-                        href={`/${lang}/reading/${book.isbn}/`}
-                        class="block group"
-                    >
-                        <div class="border border-gray-200 dark:border-gray-700 p-6 bg-white dark:bg-gray-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 transition-colors h-full flex flex-col">
-                            {book.cover && (
-                                <img
-                                    src={book.cover}
-                                    alt={`Cover of ${book.title}`}
-                                    class="w-full h-48 object-contain mb-4 group-hover:scale-105 transition-transform"
-                                />
-                            )}
-                            <h2 class="text-xl font-bold text-gray-900 dark:text-gray-50 mb-1">
-                                {book.title}
-                            </h2>
-                            <p class="text-gray-600 dark:text-gray-400 mb-4">{book.author}</p>
+        <div class="space-y-12">
+            {sections.map((section) => (
+                <section aria-labelledby={`books-section-${section.key}`}>
+                    <div class="flex items-center gap-2.5 mb-5 pb-2 border-b border-gray-200 dark:border-gray-700">
+                        <h2
+                            id={`books-section-${section.key}`}
+                            class="text-lg font-bold text-gray-900 dark:text-gray-50"
+                        >
+                            <Fragment set:html={section.label} />
+                        </h2>
+                        <span class="text-xs font-mono font-semibold px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
+                            {section.items.length}
+                        </span>
+                    </div>
 
-                            <div class="flex flex-col gap-2 mt-auto">
-                                <div class="flex items-center justify-between text-xs font-bold">
-                                    <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-200 capitalize">
-                                        {book.status}
-                                    </span>
-                                    <span class="text-gray-500 dark:text-gray-400">
-                                        {book.publishDate}
-                                    </span>
-                                </div>
-                                {
-                                    (book.startDate || book.endDate || (book.status === "read" && book.completed)) && (
-                                        <div class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider text-right font-bold">
-                                            {book.endDate ? (
-                                                <>
-                                                    {t("finished")}: {book.endDate.substring(0, 10)}
-                                                </>
-                                            ) : book.status === "read" && book.completed ? (
-                                                <>
-                                                    {t("finished")}: {book.completed.substring(0, 10)}
-                                                </>
-                                            ) : (
-                                                <>
-                                                    {t("started")}: {book.startDate?.substring(0, 10)}
-                                                </>
-                                            )}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {section.items.map((book) => (
+                            <a
+                                href={`/${lang}/reading/${book.isbn}/`}
+                                class="block group"
+                            >
+                                <div class="border border-gray-200 dark:border-gray-700 p-6 bg-white dark:bg-gray-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 transition-colors h-full flex flex-col">
+                                    {book.cover && (
+                                        <img
+                                            src={book.cover}
+                                            alt={`Cover of ${book.title}`}
+                                            class="w-full h-48 object-contain mb-4 group-hover:scale-105 transition-transform"
+                                        />
+                                    )}
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-gray-50 mb-1">
+                                        {book.title}
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-400 mb-4">{book.author}</p>
+
+                                    <div class="flex flex-col gap-2 mt-auto">
+                                        <div class="flex items-center justify-between text-xs font-bold">
+                                            <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-200 capitalize">
+                                                {book.status}
+                                            </span>
+                                            <span class="text-gray-500 dark:text-gray-400">
+                                                {book.publishDate}
+                                            </span>
                                         </div>
-                                    )
-                                }
-                            </div>
-                        </div>
-                    </a>
-                ))
-            }
+                                        {
+                                            (book.startDate || book.endDate || (book.status === "read" && book.completed)) && (
+                                                <div class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider text-right font-bold">
+                                                    {book.endDate ? (
+                                                        <>
+                                                            {t("finished")}: {book.endDate.substring(0, 10)}
+                                                        </>
+                                                    ) : book.status === "read" && book.completed ? (
+                                                        <>
+                                                            {t("finished")}: {book.completed.substring(0, 10)}
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            {t("started")}: {book.startDate?.substring(0, 10)}
+                                                        </>
+                                                    )}
+                                                </div>
+                                            )
+                                        }
+                                    </div>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </section>
+            ))}
         </div>
 
         <p class="text-xs text-gray-400 dark:text-gray-500 italic mt-12 text-center">

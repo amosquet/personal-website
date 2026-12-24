@@ -12,6 +12,8 @@ interface ShishoBookRecord extends RecordModel {
   imageUrl?: string;
   publishDate?: string;
   status?: string;
+  currentPage?: number | string;
+  totalPages?: number | string;
   startDate?: string;
   endDate?: string;
   completed?: string;
@@ -23,6 +25,8 @@ export interface EnrichedBook {
   title: string;
   author: string;
   status: string;
+  currentPage: number;
+  totalPages: number;
   startDate?: string;
   endDate?: string;
   completed?: string;
@@ -35,6 +39,14 @@ export interface EnrichedBook {
 const PUBLIC_COVERS_DIR = path.resolve(process.cwd(), "public/covers");
 const DIST_DIR = path.resolve(process.cwd(), "dist");
 const DIST_COVERS_DIR = path.resolve(process.cwd(), "dist/covers");
+
+const STATUS_RANK: Record<string, number> = {
+  reading: 0,
+  "currently-reading": 0,
+  planned: 1,
+  read: 2,
+  dropped: 3,
+};
 
 let booksPromise: Promise<EnrichedBook[]> | null = null;
 
@@ -101,11 +113,20 @@ async function fetchBooks(): Promise<EnrichedBook[]> {
         }
       }
 
+      const status = (pbBook.status || "planned").trim().toLowerCase() || "planned";
+      const totalPages = Math.max(0, Math.floor(Number(pbBook.totalPages) || 0));
+      let currentPage = Math.max(0, Math.floor(Number(pbBook.currentPage) || 0));
+      if (status === "read" && totalPages > 0 && currentPage === 0) {
+        currentPage = totalPages;
+      }
+
       enrichedBooks.push({
         isbn: pbBook.isbn || cleanIsbn,
         title: pbBook.title || "Untitled",
         author: pbBook.author || "Unknown Author",
-        status: pbBook.status || "planned",
+        status,
+        currentPage,
+        totalPages,
         startDate: pbBook.startDate,
         endDate: pbBook.endDate,
         completed: pbBook.completed,
@@ -117,17 +138,20 @@ async function fetchBooks(): Promise<EnrichedBook[]> {
     }
 
     enrichedBooks.sort((a, b) => {
-      const aIsPlanned = a.status?.toLowerCase() === "planned";
-      const bIsPlanned = b.status?.toLowerCase() === "planned";
-
-      if (aIsPlanned && !bIsPlanned) return 1;
-      if (!aIsPlanned && bIsPlanned) return -1;
+      const rankA = STATUS_RANK[a.status] ?? 4;
+      const rankB = STATUS_RANK[b.status] ?? 4;
+      if (rankA !== rankB) return rankA - rankB;
 
       const getSortKey = (item: EnrichedBook) => {
-        if (item.endDate) return item.endDate;
-        if (item.completed && item.completed !== "true") return item.completed;
-        if (item.startDate) return item.startDate;
-        return item.created;
+        if (item.status === "read") {
+          return (
+            item.endDate ||
+            (item.completed && item.completed !== "true" ? item.completed : "") ||
+            item.startDate ||
+            item.created
+          );
+        }
+        return item.startDate || item.endDate || item.created;
       };
 
       const keyA = getSortKey(a);
@@ -136,12 +160,18 @@ async function fetchBooks(): Promise<EnrichedBook[]> {
       if (keyA < keyB) return 1;
       if (keyA > keyB) return -1;
 
+      const titleCmp = a.title.localeCompare(b.title, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
+      if (titleCmp !== 0) return titleCmp;
+
       const pubA = a.publishDate || "";
       const pubB = b.publishDate || "";
       if (pubA < pubB) return 1;
       if (pubA > pubB) return -1;
 
-      return a.title.localeCompare(b.title);
+      return 0;
     });
 
     return enrichedBooks;
@@ -149,6 +179,29 @@ async function fetchBooks(): Promise<EnrichedBook[]> {
     console.warn("Notice: Could not fetch books from PocketBase:", error);
     return [];
   }
+}
+
+export function getBookProgress(
+  book: Pick<EnrichedBook, "currentPage" | "totalPages">,
+): {
+  currentPage: number;
+  totalPages: number;
+  percent: number | null;
+  hasProgress: boolean;
+} {
+  const totalPages = Math.max(0, Math.floor(Number(book.totalPages) || 0));
+  const currentPage = Math.max(0, Math.floor(Number(book.currentPage) || 0));
+  const percent =
+    totalPages > 0
+      ? Math.min(100, Math.max(0, Math.round((currentPage / totalPages) * 100)))
+      : null;
+
+  return {
+    currentPage,
+    totalPages,
+    percent,
+    hasProgress: totalPages > 0 || currentPage > 0,
+  };
 }
 
 export function getBooks(): Promise<EnrichedBook[]> {
