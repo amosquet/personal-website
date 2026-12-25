@@ -1,0 +1,211 @@
+---
+import { Icon } from "astro-icon/components";
+import { defaultLocale, type Locale } from "@/i18n/i18n";
+import { useTranslations } from "@/i18n/utils";
+
+interface Props {
+  lang?: Locale;
+  class?: string;
+}
+
+const { lang, class: className = "" } = Astro.props;
+const locale = lang || (Astro.currentLocale as Locale) || defaultLocale;
+const t = useTranslations(locale);
+const apiUrl =
+  import.meta.env.PUBLIC_SHISHO_API_URL || "https://shisho.amcloud.dev";
+---
+
+<section
+  id="homelab-status-card"
+  class:list={[
+    "border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6 shadow-xs flex flex-col justify-between group hover:border-gray-900 dark:hover:border-gray-400 transition-colors",
+    className,
+  ]}
+  aria-live="polite"
+>
+  <div>
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span
+        class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 flex items-center gap-1.5 min-w-0"
+      >
+        <Icon
+          name="mdi:server-network"
+          class="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0"
+        />
+        <span class="truncate">
+          <Fragment set:html={t("homelabTitle")} />
+        </span>
+      </span>
+
+      <span
+        id="homelab-status-badge"
+        class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 shrink-0"
+      >
+        <span
+          id="homelab-status-dot"
+          class="h-1.5 w-1.5 bg-gray-400 dark:bg-gray-500"
+        ></span>
+        <span id="homelab-status-text">{t("statusChecking")}</span>
+      </span>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <div
+          class="text-2xl font-black text-gray-900 dark:text-gray-50 tracking-tight"
+        >
+          20TB+
+        </div>
+        <p
+          class="text-xs text-gray-500 dark:text-gray-400"
+          set:html={t("dataStored")}
+        />
+      </div>
+      <div class="h-px bg-gray-100 dark:bg-gray-700"></div>
+      <div>
+        <div class="text-lg font-bold text-gray-900 dark:text-gray-50">
+          1TB+/mo
+        </div>
+        <p
+          class="text-xs text-gray-500 dark:text-gray-400"
+          set:html={t("networkTraffic")}
+        />
+      </div>
+    </div>
+
+    <div id="homelab-live-meta" class="hidden mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 space-y-1">
+      <p
+        id="homelab-live-summary"
+        class="text-[11px] font-mono text-gray-600 dark:text-gray-300 truncate"
+      ></p>
+      <p
+        id="homelab-down-list"
+        class="hidden text-[11px] font-medium truncate"
+      ></p>
+    </div>
+  </div>
+
+  <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+    <a
+      href="https://status.amcloud.dev"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-xs text-gray-500 dark:text-gray-400 group-hover:text-black dark:group-hover:text-white flex items-center justify-between transition-colors font-mono"
+    >
+      <span>status.amcloud.dev</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+<script
+  is:inline
+  define:vars={{
+    apiUrl,
+    labelOperational: t("statusOperational"),
+    labelDegraded: t("statusDegraded"),
+    labelOutage: t("statusOutage"),
+    labelMaintenance: t("statusMaintenance"),
+    labelUnavailable: t("statusUnavailable"),
+    labelServicesUp: t("servicesUp"),
+    labelUptime24h: t("uptime24h"),
+  }}
+>
+  (() => {
+    const dot = document.getElementById("homelab-status-dot");
+    const text = document.getElementById("homelab-status-text");
+    const liveMeta = document.getElementById("homelab-live-meta");
+    const liveSummary = document.getElementById("homelab-live-summary");
+    const downList = document.getElementById("homelab-down-list");
+
+    if (!dot || !text) return;
+
+    const baseUrl = (apiUrl || "").replace(/\/$/, "");
+    let isFetching = false;
+
+    const STATE_STYLES = {
+      operational: { dotClass: "bg-emerald-500", label: labelOperational },
+      degraded: { dotClass: "bg-amber-500 animate-pulse", label: labelDegraded },
+      outage: { dotClass: "bg-red-500 animate-pulse", label: labelOutage },
+      maintenance: { dotClass: "bg-blue-500", label: labelMaintenance },
+    };
+
+    function applyUnavailable() {
+      dot.className = "h-1.5 w-1.5 bg-gray-400 dark:bg-gray-500";
+      text.textContent = labelUnavailable;
+    }
+
+    function renderStatus(data) {
+      const state = data && data.state;
+      const cfg = STATE_STYLES[state];
+      if (!cfg) {
+        applyUnavailable();
+        if (liveMeta) liveMeta.classList.add("hidden");
+        return;
+      }
+
+      dot.className = `h-1.5 w-1.5 ${cfg.dotClass}`;
+      text.textContent = cfg.label;
+
+      const monitors = (data && data.monitors) || null;
+      if (liveMeta && liveSummary && monitors && typeof monitors.total === "number" && monitors.total > 0) {
+        const parts = [`${monitors.up}/${monitors.total} ${labelServicesUp}`];
+        if (typeof data.uptime_24h === "number" && Number.isFinite(data.uptime_24h)) {
+          parts.push(`${data.uptime_24h.toFixed(1)}% ${labelUptime24h}`);
+        }
+        liveSummary.textContent = parts.join(" · ");
+        liveMeta.classList.remove("hidden");
+      }
+
+      if (downList) {
+        const downs = Array.isArray(data && data.down_monitors) ? data.down_monitors : [];
+        if (downs.length > 0) {
+          downList.textContent = downs.join(", ");
+          downList.className =
+            state === "outage"
+              ? "text-[11px] font-medium truncate text-red-600 dark:text-red-400"
+              : "text-[11px] font-medium truncate text-amber-600 dark:text-amber-400";
+        } else {
+          downList.textContent = "";
+          downList.className = "hidden text-[11px] font-medium truncate";
+        }
+      }
+    }
+
+    async function fetchStatus() {
+      if (isFetching || document.hidden) return;
+      isFetching = true;
+      try {
+        const res = await fetch(`${baseUrl}/api/status`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) {
+          applyUnavailable();
+          return;
+        }
+        const data = await res.json();
+        renderStatus(data);
+      } catch (_) {
+        applyUnavailable();
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    const pollInterval = setInterval(fetchStatus, 60000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchStatus();
+    });
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        clearInterval(pollInterval);
+      },
+      { once: true }
+    );
+
+    fetchStatus();
+  })();
+</script>

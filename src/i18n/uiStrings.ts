@@ -473,9 +473,9 @@ export const uiStrings: TypeUIStrings = {
     ja: "<ruby>全<rt>ぜん</rt></ruby>システム<ruby>正常<rt>せいじょう</rt></ruby><ruby>稼働中<rt>かどうちゅう</rt></ruby>",
   },
   homelabTitle: {
-    en: "Homelab Infrastructure",
-    fr: "Infrastructure Homelab",
-    ja: "ホームラボインフラ",
+    en: "Homelab",
+    fr: "Homelab",
+    ja: "ホームラボ",
   },
   navHardware: {
     en: "Hardware",
@@ -916,6 +916,46 @@ export const uiStrings: TypeUIStrings = {
     en: "Other",
     fr: "Autres",
     ja: "その他",
+  },
+  statusOperational: {
+    en: "Operational",
+    fr: "Opérationnel",
+    ja: "正常稼働",
+  },
+  statusDegraded: {
+    en: "Degraded",
+    fr: "Dégradé",
+    ja: "一部障害",
+  },
+  statusOutage: {
+    en: "Outage",
+    fr: "Panne",
+    ja: "障害発生",
+  },
+  statusMaintenance: {
+    en: "Maintenance",
+    fr: "Maintenance",
+    ja: "メンテナンス",
+  },
+  statusChecking: {
+    en: "Checking",
+    fr: "Vérification",
+    ja: "確認中",
+  },
+  statusUnavailable: {
+    en: "Unavailable",
+    fr: "Indisponible",
+    ja: "取得不可",
+  },
+  servicesUp: {
+    en: "services up",
+    fr: "services actifs",
+    ja: "件稼働中",
+  },
+  uptime24h: {
+    en: "24h uptime",
+    fr: "dispo. 24h",
+    ja: "24時間稼働率",
   },
 };
 
